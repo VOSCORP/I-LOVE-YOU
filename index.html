@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Киім таңдаушы</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', sans-serif; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background: linear-gradient(135deg, #4e54c8, #ff758c);
+    padding: 50px;
+  }
+  .container { display: flex; gap: 30px; width: 900px; }
+  .panel {
+    flex: 1;
+    backdrop-filter: blur(15px);
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    color: #fff;
+    min-height: 400px;
+  }
+  h2 { margin-bottom: 15px; }
+  input { 
+    width: 100%; 
+    padding: 12px; 
+    border-radius: 12px; 
+    border: none; 
+    margin-bottom: 15px; 
+    font-size: 16px; 
+    outline: none; 
+    backdrop-filter: blur(10px); 
+    background: rgba(255, 255, 255, 0.2); 
+    color: #fff; 
+  }
+  button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    color: #fff;
+    background: linear-gradient(45deg, #4e54c8, #ff758c);
+    transition: 0.3s;
+    margin-right: 10px;
+  }
+  button:hover { transform: scale(1.05); }
+  .message {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    font-weight: bold;
+    min-height: 40px;
+  }
+  ul { margin-top: 10px; }
+  li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Логика слева -->
+  <div class="panel">
+    <h2>Алгоритмдік Логика</h2>
+    <input type="number" id="tempInput" placeholder="Ауа температурасы (°C) енгізіңіз)">
+    <button onclick="decideClothes()">Таңдау</button>
+    <div class="message" id="message"></div>
+  </div>
+
+  <!-- Состояние пользователя справа -->
+  <div class="panel">
+    <h2>Состояние пользователя</h2>
+    <p><strong>Ауа температурасы:</strong> <span id="currentTemp">-</span> °C</p>
+    <p><strong>Нәтиже:</strong></p>
+    <ul id="clothesList"></ul>
+  </div>
+</div>
+
+<script>
+  // Сохраняем состояние в localStorage
+  let state = JSON.parse(localStorage.getItem('clothesState')) || { temp: null, clothes: [] };
+
+  function saveState() {
+    localStorage.setItem('clothesState', JSON.stringify(state));
+    updateUI();
+  }
+
+  function updateUI() {
+    document.getElementById('currentTemp').textContent = state.temp !== null ? state.temp : '-';
+    const clothesList = document.getElementById('clothesList');
+    clothesList.innerHTML = '';
+    state.clothes.forEach(c => {
+      const li = document.createElement('li');
+      li.textContent = c;
+      clothesList.appendChild(li);
+    });
+  }
+
+  function decideClothes() {
+    const temp = parseFloat(document.getElementById('tempInput').value);
+    const message = document.getElementById('message');
+
+    if(isNaN(temp)) {
+      message.textContent = "Температураны дұрыс енгізіңіз!";
+      return;
+    }
+
+    state.temp = temp;
+    state.clothes = [];
+
+    if(temp > 20){
+      state.clothes.push("Жеңіл киім кию");
+      message.textContent = "Шарт 1: T>20°C → Жеңіл киім кию";
+    } else if(temp > 10){
+      state.clothes.push("Жеңіл күртеше кию");
+      message.textContent = "Шарт 2: 10°C<T≤20°C → Жеңіл күртеше кию";
+    } else if(temp > 0){
+      state.clothes.push("Қалың күртеше кию");
+      message.textContent = "Шарт 3: 0°C<T≤10°C → Қалың күртеше кию";
+    } else {
+      state.clothes.push("Суық киімдер кию (пальто, бас киім)");
+      message.textContent = "T≤0°C → Суық киімдер кию";
+    }
+
+    saveState();
+  }
+
+  updateUI();
+</script>
+</body>
+</html>
